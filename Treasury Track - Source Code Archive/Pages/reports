@@ -1,0 +1,817 @@
+import '/backend/backend.dart';
+import '/components/category_breakdown_row_widget.dart';
+import '/components/summary_card_widget.dart';
+import '/flutter_flow/ff_builtin_enums.dart';
+import '/flutter_flow/flutter_flow_charts.dart';
+import '/flutter_flow/flutter_flow_drop_down.dart';
+import '/flutter_flow/flutter_flow_icon_button.dart';
+import '/flutter_flow/flutter_flow_theme.dart';
+import '/flutter_flow/flutter_flow_util.dart';
+import '/flutter_flow/flutter_flow_widgets.dart';
+import '/flutter_flow/form_field_controller.dart';
+import 'dart:ui';
+import '/flutter_flow/custom_functions.dart' as functions;
+import '/index.dart';
+import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'package:provider/provider.dart';
+
+import 'report_page_model.dart';
+export 'report_page_model.dart';
+
+/// Design a polished, professional **Expense Reports** page for an
+/// application called TreasuryTrack, a receipt and expense tracking system
+/// used by a local USPS union.
+///
+/// **Design direction:**
+/// Maintain the existing application's visual identity: deep navy blue
+/// (#062B50) for headers and primary elements, emerald green (#159B83) for
+/// accents, white cards, subtle gray backgrounds, rounded corners, and
+/// restrained shadows. The design should feel like a modern financial
+/// management dashboard: clean, organized, professional, and easy to
+/// navigate.
+///
+/// **Page layout:**
+///
+/// 1. **Header**
+///    - Navy blue header consistent with the existing Dashboard and Receipt
+/// History pages.
+///    - Back navigation icon.
+///    - Centered title: "Expense Reports".
+///
+/// 2. **Reporting Period Selector**
+///    - A clearly visible dropdown or segmented selector for reporting
+/// periods.
+///    - Options: This Year, Last Year, This Month, and Custom Range.
+///    - Include a date-range selection area for custom reporting periods.
+///
+/// 3. **Summary Cards**
+///    - Two horizontally arranged summary cards:
+///      - Total Expenses: prominent currency value.
+///      - Total Receipts: total number of receipts.
+///    - Use clear labels, subtle icons, and large, readable figures.
+///
+/// 4. **Expense Breakdown by Category**
+///    - A dedicated white card with a clean donut chart.
+///    - Categories: Office Supplies, Postage, Meetings, Travel, Meals,
+/// Insurance, and Other.
+///    - Include a category legend with corresponding colors and dollar
+/// amounts.
+///    - Make the chart visually balanced and easy to interpret.
+///
+/// 5. **Monthly Expense Overview**
+///    - A white card containing a vertical bar chart displaying monthly
+/// expense totals.
+///    - Display all 12 months of the selected year.
+///    - Use emerald green bars with subtle gridlines, readable month labels,
+/// and currency values.
+///
+/// 6. **Visual hierarchy and usability**
+///    - Maintain consistent spacing, padding, typography, and card styling.
+///    - Make the page responsive and optimized for mobile screens.
+///    - Avoid excessive decorative elements.
+///    - Keep the interface consistent with the existing TreasuryTrack
+/// application.
+///
+/// **Important:** Use placeholder values only for the initial visual design.
+/// All figures and charts will eventually be connected to live Firebase
+/// Firestore receipt data. Do not introduce unrelated accounting features,
+/// budgets, forecasting, or complex financial analytics.
+class ReportPageWidget extends StatefulWidget {
+  const ReportPageWidget({super.key});
+
+  static String routeName = 'reportPage';
+  static String routePath = '/reportPage';
+
+  @override
+  State<ReportPageWidget> createState() => _ReportPageWidgetState();
+}
+
+class _ReportPageWidgetState extends State<ReportPageWidget> {
+  late ReportPageModel _model;
+
+  final scaffoldKey = GlobalKey<ScaffoldState>();
+
+  @override
+  void initState() {
+    super.initState();
+    _model = createModel(context, () => ReportPageModel());
+
+    WidgetsBinding.instance.addPostFrameCallback((_) => safeSetState(() {}));
+  }
+
+  @override
+  void dispose() {
+    _model.dispose();
+
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return StreamBuilder<List<ReceiptsRecord>>(
+      stream: queryReceiptsRecord(
+        queryBuilder: (receiptsRecord) => receiptsRecord
+            .where(
+              'purchaseDate',
+              isGreaterThanOrEqualTo: functions.reportPeriodStart(
+                  _model.selectedReportPeriod, getCurrentTimestamp),
+            )
+            .where(
+              'purchaseDate',
+              isLessThan: functions.reportPeriodEnd(
+                  _model.selectedReportPeriod, getCurrentTimestamp),
+            )
+            .orderBy('purchaseDate', descending: true),
+      ),
+      builder: (context, snapshot) {
+        // Customize what your widget looks like when it's loading.
+        if (!snapshot.hasData) {
+          return Scaffold(
+            backgroundColor: FlutterFlowTheme.of(context).primaryBackground,
+            body: Center(
+              child: SizedBox(
+                width: 50,
+                height: 50,
+                child: CircularProgressIndicator(
+                  valueColor: AlwaysStoppedAnimation<Color>(
+                    FlutterFlowTheme.of(context).primary,
+                  ),
+                ),
+              ),
+            ),
+          );
+        }
+        List<ReceiptsRecord> reportPageReceiptsRecordList = snapshot.data!;
+
+        return GestureDetector(
+          onTap: () {
+            FocusScope.of(context).unfocus();
+            FocusManager.instance.primaryFocus?.unfocus();
+          },
+          child: Scaffold(
+            key: scaffoldKey,
+            backgroundColor: FlutterFlowTheme.of(context).primaryBackground,
+            body: Column(
+              mainAxisSize: MainAxisSize.max,
+              mainAxisAlignment: MainAxisAlignment.start,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Container(
+                  decoration: BoxDecoration(
+                    color: Color(0xFF062B50),
+                    shape: BoxShape.rectangle,
+                  ),
+                  child: Padding(
+                    padding: EdgeInsetsDirectional.fromSTEB(24, 64, 24, 24),
+                    child: Container(
+                      child: Row(
+                        mainAxisSize: MainAxisSize.max,
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        crossAxisAlignment: CrossAxisAlignment.center,
+                        children: [
+                          FlutterFlowIconButton(
+                            borderRadius: 8,
+                            buttonSize: 40,
+                            fillColor: Colors.transparent,
+                            icon: Icon(
+                              Icons.arrow_back_ios_new_rounded,
+                              color: FlutterFlowTheme.of(context)
+                                  .secondaryBackground,
+                              size: 20,
+                            ),
+                            onPressed: () async {
+                              context.pushNamed(DashboardWidget.routeName);
+                            },
+                          ),
+                          Text(
+                            'Expense Reports',
+                            style: FlutterFlowTheme.of(context)
+                                .titleMedium
+                                .override(
+                                  font: GoogleFonts.interTight(
+                                    fontWeight: FontWeight.w600,
+                                    fontStyle: FlutterFlowTheme.of(context)
+                                        .titleMedium
+                                        .fontStyle,
+                                  ),
+                                  color: FlutterFlowTheme.of(context)
+                                      .secondaryBackground,
+                                  letterSpacing: 0.0,
+                                  fontWeight: FontWeight.w600,
+                                  fontStyle: FlutterFlowTheme.of(context)
+                                      .titleMedium
+                                      .fontStyle,
+                                  lineHeight: 1.4,
+                                ),
+                          ),
+                          Container(
+                            width: 40,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+                Expanded(
+                  flex: 1,
+                  child: SingleChildScrollView(
+                    primary: false,
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      mainAxisAlignment: MainAxisAlignment.start,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Padding(
+                          padding: EdgeInsets.all(24),
+                          child: Container(
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              mainAxisAlignment: MainAxisAlignment.start,
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  mainAxisAlignment: MainAxisAlignment.start,
+                                  crossAxisAlignment: CrossAxisAlignment.center,
+                                  children: [
+                                    Text(
+                                      'Reporting Period',
+                                      style: FlutterFlowTheme.of(context)
+                                          .labelLarge
+                                          .override(
+                                            font: GoogleFonts.inter(
+                                              fontWeight:
+                                                  FlutterFlowTheme.of(context)
+                                                      .labelLarge
+                                                      .fontWeight,
+                                              fontStyle:
+                                                  FlutterFlowTheme.of(context)
+                                                      .labelLarge
+                                                      .fontStyle,
+                                            ),
+                                            color: FlutterFlowTheme.of(context)
+                                                .secondaryText,
+                                            letterSpacing: 0.0,
+                                            fontWeight:
+                                                FlutterFlowTheme.of(context)
+                                                    .labelLarge
+                                                    .fontWeight,
+                                            fontStyle:
+                                                FlutterFlowTheme.of(context)
+                                                    .labelLarge
+                                                    .fontStyle,
+                                            lineHeight: 1.4,
+                                          ),
+                                    ),
+                                    Container(
+                                      decoration: BoxDecoration(
+                                        color: FlutterFlowTheme.of(context)
+                                            .secondaryBackground,
+                                        borderRadius: BorderRadius.circular(16),
+                                        shape: BoxShape.rectangle,
+                                        border: Border.all(
+                                          color: FlutterFlowTheme.of(context)
+                                              .alternate,
+                                          width: 1,
+                                        ),
+                                      ),
+                                      child: Padding(
+                                        padding: EdgeInsets.all(16),
+                                        child: Container(
+                                          child: Row(
+                                            mainAxisSize: MainAxisSize.max,
+                                            mainAxisAlignment:
+                                                (FFMainAxisAlignment.center)
+                                                    .flutterValue,
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.center,
+                                            children: [
+                                              FlutterFlowDropDown<String>(
+                                                controller: _model
+                                                        .dropDownValueController ??=
+                                                    FormFieldController<String>(
+                                                  _model.dropDownValue ??=
+                                                      'This Year',
+                                                ),
+                                                options: [
+                                                  'This Year',
+                                                  'Last Year',
+                                                  'This Month',
+                                                  'Last Month',
+                                                  'All Time'
+                                                ],
+                                                onChanged: (val) async {
+                                                  safeSetState(() => _model
+                                                      .dropDownValue = val);
+                                                  _model.selectedReportPeriod =
+                                                      _model.dropDownValue!;
+                                                  safeSetState(() {});
+                                                },
+                                                width: 308.1,
+                                                height: 40,
+                                                textStyle:
+                                                    FlutterFlowTheme.of(context)
+                                                        .bodyMedium
+                                                        .override(
+                                                          font:
+                                                              GoogleFonts.inter(
+                                                            fontWeight:
+                                                                FlutterFlowTheme.of(
+                                                                        context)
+                                                                    .bodyMedium
+                                                                    .fontWeight,
+                                                            fontStyle:
+                                                                FlutterFlowTheme.of(
+                                                                        context)
+                                                                    .bodyMedium
+                                                                    .fontStyle,
+                                                          ),
+                                                          letterSpacing: 0.0,
+                                                          fontWeight:
+                                                              FlutterFlowTheme.of(
+                                                                      context)
+                                                                  .bodyMedium
+                                                                  .fontWeight,
+                                                          fontStyle:
+                                                              FlutterFlowTheme.of(
+                                                                      context)
+                                                                  .bodyMedium
+                                                                  .fontStyle,
+                                                        ),
+                                                hintText:
+                                                    'Select Reporting Period',
+                                                icon: Icon(
+                                                  Icons
+                                                      .keyboard_arrow_down_rounded,
+                                                  color: FlutterFlowTheme.of(
+                                                          context)
+                                                      .secondaryText,
+                                                  size: 24,
+                                                ),
+                                                fillColor:
+                                                    FlutterFlowTheme.of(context)
+                                                        .secondaryBackground,
+                                                elevation: 2,
+                                                borderColor: Colors.transparent,
+                                                borderWidth: 0,
+                                                borderRadius: 8,
+                                                margin: EdgeInsetsDirectional
+                                                    .fromSTEB(12, 0, 12, 0),
+                                                hidesUnderline: true,
+                                                isOverButton: false,
+                                                isSearchable: false,
+                                                isMultiSelect: false,
+                                              ),
+                                            ].divide(SizedBox(width: 16)),
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  ].divide(SizedBox(height: 16)),
+                                ),
+                                Row(
+                                  mainAxisSize: MainAxisSize.max,
+                                  mainAxisAlignment: MainAxisAlignment.start,
+                                  crossAxisAlignment: CrossAxisAlignment.center,
+                                  children: [
+                                    Expanded(
+                                      flex: 1,
+                                      child: wrapWithModel(
+                                        model: _model.summaryCardModel1,
+                                        updateCallback: () =>
+                                            safeSetState(() {}),
+                                        child: SummaryCardWidget(
+                                          label: 'Total Expenses',
+                                          iconTone: FlutterFlowTheme.of(context)
+                                              .secondaryBackground,
+                                          icon: Icon(
+                                            Icons.monetization_on_sharp,
+                                            color: FlutterFlowTheme.of(context)
+                                                .secondary,
+                                            size: 18,
+                                          ),
+                                          value: functions.sumReceiptAmounts(
+                                              reportPageReceiptsRecordList
+                                                  .toList()),
+                                          isCurrency: true,
+                                        ),
+                                      ),
+                                    ),
+                                    Expanded(
+                                      flex: 1,
+                                      child: wrapWithModel(
+                                        model: _model.summaryCardModel2,
+                                        updateCallback: () =>
+                                            safeSetState(() {}),
+                                        child: SummaryCardWidget(
+                                          label: 'Total Receipts',
+                                          iconTone: FlutterFlowTheme.of(context)
+                                              .secondaryBackground,
+                                          icon: Icon(
+                                            Icons.receipt_long_rounded,
+                                            color: FlutterFlowTheme.of(context)
+                                                .primaryText,
+                                            size: 18,
+                                          ),
+                                          value: reportPageReceiptsRecordList
+                                              .length
+                                              .toDouble(),
+                                          isCurrency: false,
+                                        ),
+                                      ),
+                                    ),
+                                  ].divide(SizedBox(width: 16)),
+                                ),
+                                Container(
+                                  decoration: BoxDecoration(
+                                    color: FlutterFlowTheme.of(context)
+                                        .secondaryBackground,
+                                    borderRadius: BorderRadius.circular(24),
+                                    shape: BoxShape.rectangle,
+                                    border: Border.all(
+                                      color: FlutterFlowTheme.of(context)
+                                          .alternate,
+                                      width: 1,
+                                    ),
+                                  ),
+                                  child: Padding(
+                                    padding: EdgeInsets.all(24),
+                                    child: Container(
+                                      child: Column(
+                                        mainAxisSize: MainAxisSize.min,
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.start,
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.stretch,
+                                        children: [
+                                          Text(
+                                            'Breakdown by Category',
+                                            style: FlutterFlowTheme.of(context)
+                                                .titleMedium
+                                                .override(
+                                                  font: GoogleFonts.interTight(
+                                                    fontWeight: FontWeight.bold,
+                                                    fontStyle:
+                                                        FlutterFlowTheme.of(
+                                                                context)
+                                                            .titleMedium
+                                                            .fontStyle,
+                                                  ),
+                                                  color: FlutterFlowTheme.of(
+                                                          context)
+                                                      .primaryText,
+                                                  letterSpacing: 0.0,
+                                                  fontWeight: FontWeight.bold,
+                                                  fontStyle:
+                                                      FlutterFlowTheme.of(
+                                                              context)
+                                                          .titleMedium
+                                                          .fontStyle,
+                                                  lineHeight: 1.4,
+                                                ),
+                                          ),
+                                          Column(
+                                            mainAxisSize: MainAxisSize.max,
+                                            children: [
+                                              wrapWithModel(
+                                                model: _model
+                                                    .categoryBreakdownRowModel1,
+                                                updateCallback: () =>
+                                                    safeSetState(() {}),
+                                                child:
+                                                    CategoryBreakdownRowWidget(
+                                                  categoryName: 'Supplies',
+                                                  amount: functions
+                                                      .sumCategoryExpenses(
+                                                          reportPageReceiptsRecordList
+                                                              .toList(),
+                                                          'Supplies'),
+                                                  percentage: functions
+                                                      .calculateCategoryPercentage(
+                                                          reportPageReceiptsRecordList
+                                                              .toList(),
+                                                          'Supplies'),
+                                                ),
+                                              ),
+                                              wrapWithModel(
+                                                model: _model
+                                                    .categoryBreakdownRowModel2,
+                                                updateCallback: () =>
+                                                    safeSetState(() {}),
+                                                child:
+                                                    CategoryBreakdownRowWidget(
+                                                  categoryName: 'Food',
+                                                  amount: functions
+                                                      .sumCategoryExpenses(
+                                                          reportPageReceiptsRecordList
+                                                              .toList(),
+                                                          'Food'),
+                                                  percentage: functions
+                                                      .calculateCategoryPercentage(
+                                                          reportPageReceiptsRecordList
+                                                              .toList(),
+                                                          'Food'),
+                                                ),
+                                              ),
+                                              wrapWithModel(
+                                                model: _model
+                                                    .categoryBreakdownRowModel3,
+                                                updateCallback: () =>
+                                                    safeSetState(() {}),
+                                                child:
+                                                    CategoryBreakdownRowWidget(
+                                                  categoryName: 'Rebates',
+                                                  amount: functions
+                                                      .sumCategoryExpenses(
+                                                          reportPageReceiptsRecordList
+                                                              .toList(),
+                                                          'Rebates'),
+                                                  percentage: functions
+                                                      .calculateCategoryPercentage(
+                                                          reportPageReceiptsRecordList
+                                                              .toList(),
+                                                          'Rebates'),
+                                                ),
+                                              ),
+                                              wrapWithModel(
+                                                model: _model
+                                                    .categoryBreakdownRowModel4,
+                                                updateCallback: () =>
+                                                    safeSetState(() {}),
+                                                child:
+                                                    CategoryBreakdownRowWidget(
+                                                  categoryName: 'Gifts',
+                                                  amount: functions
+                                                      .sumCategoryExpenses(
+                                                          reportPageReceiptsRecordList
+                                                              .toList(),
+                                                          'Gifts'),
+                                                  percentage: functions
+                                                      .calculateCategoryPercentage(
+                                                          reportPageReceiptsRecordList
+                                                              .toList(),
+                                                          'Gifts'),
+                                                ),
+                                              ),
+                                              wrapWithModel(
+                                                model: _model
+                                                    .categoryBreakdownRowModel5,
+                                                updateCallback: () =>
+                                                    safeSetState(() {}),
+                                                child:
+                                                    CategoryBreakdownRowWidget(
+                                                  categoryName: 'Other',
+                                                  amount: functions
+                                                      .sumCategoryExpenses(
+                                                          reportPageReceiptsRecordList
+                                                              .toList(),
+                                                          'Other'),
+                                                  percentage: functions
+                                                      .calculateCategoryPercentage(
+                                                          reportPageReceiptsRecordList
+                                                              .toList(),
+                                                          'Other'),
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                        ].divide(SizedBox(height: 24)),
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                                Container(
+                                  decoration: BoxDecoration(
+                                    color: FlutterFlowTheme.of(context)
+                                        .secondaryBackground,
+                                    borderRadius: BorderRadius.circular(24),
+                                    shape: BoxShape.rectangle,
+                                    border: Border.all(
+                                      color: FlutterFlowTheme.of(context)
+                                          .alternate,
+                                      width: 1,
+                                    ),
+                                  ),
+                                  child: Padding(
+                                    padding: EdgeInsets.all(24),
+                                    child: Container(
+                                      child: Column(
+                                        mainAxisSize: MainAxisSize.min,
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.start,
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.stretch,
+                                        children: [
+                                          Row(
+                                            mainAxisSize: MainAxisSize.max,
+                                            mainAxisAlignment:
+                                                MainAxisAlignment.spaceBetween,
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.center,
+                                            children: [
+                                              Text(
+                                                'Monthly Overview',
+                                                style:
+                                                    FlutterFlowTheme.of(context)
+                                                        .titleMedium
+                                                        .override(
+                                                          font: GoogleFonts
+                                                              .interTight(
+                                                            fontWeight:
+                                                                FontWeight.bold,
+                                                            fontStyle:
+                                                                FlutterFlowTheme.of(
+                                                                        context)
+                                                                    .titleMedium
+                                                                    .fontStyle,
+                                                          ),
+                                                          color: FlutterFlowTheme
+                                                                  .of(context)
+                                                              .primaryText,
+                                                          letterSpacing: 0.0,
+                                                          fontWeight:
+                                                              FontWeight.bold,
+                                                          fontStyle:
+                                                              FlutterFlowTheme.of(
+                                                                      context)
+                                                                  .titleMedium
+                                                                  .fontStyle,
+                                                          lineHeight: 1.4,
+                                                        ),
+                                              ),
+                                              Text(
+                                                functions
+                                                    .reportPeriodYear(
+                                                        _model
+                                                            .selectedReportPeriod,
+                                                        getCurrentTimestamp)
+                                                    .toString(),
+                                                style: FlutterFlowTheme.of(
+                                                        context)
+                                                    .labelLarge
+                                                    .override(
+                                                      font: GoogleFonts.inter(
+                                                        fontWeight:
+                                                            FlutterFlowTheme.of(
+                                                                    context)
+                                                                .labelLarge
+                                                                .fontWeight,
+                                                        fontStyle:
+                                                            FlutterFlowTheme.of(
+                                                                    context)
+                                                                .labelLarge
+                                                                .fontStyle,
+                                                      ),
+                                                      color:
+                                                          FlutterFlowTheme.of(
+                                                                  context)
+                                                              .secondaryText,
+                                                      letterSpacing: 0.0,
+                                                      fontWeight:
+                                                          FlutterFlowTheme.of(
+                                                                  context)
+                                                              .labelLarge
+                                                              .fontWeight,
+                                                      fontStyle:
+                                                          FlutterFlowTheme.of(
+                                                                  context)
+                                                              .labelLarge
+                                                              .fontStyle,
+                                                      lineHeight: 1.4,
+                                                    ),
+                                              ),
+                                            ],
+                                          ),
+                                          Container(
+                                            height: 240,
+                                            child: Padding(
+                                              padding: EdgeInsetsDirectional
+                                                  .fromSTEB(16, 0, 16, 0),
+                                              child: Container(
+                                                child: Container(
+                                                  height: 220,
+                                                  child: FlutterFlowBarChart(
+                                                    barData: [
+                                                      FFBarChartData(
+                                                        yData: functions.getMonthlyExpenseTotals(
+                                                            reportPageReceiptsRecordList
+                                                                .toList(),
+                                                            functions.reportPeriodYear(
+                                                                _model
+                                                                    .selectedReportPeriod,
+                                                                getCurrentTimestamp)),
+                                                        color:
+                                                            Color(0xFF159B83),
+                                                      )
+                                                    ],
+                                                    xLabels: ([
+                                                      'J',
+                                                      'F',
+                                                      'M',
+                                                      'A',
+                                                      'M',
+                                                      'J',
+                                                      'J',
+                                                      'A',
+                                                      'S',
+                                                      'O',
+                                                      'N',
+                                                      'D'
+                                                    ])!,
+                                                    barWidth: 16,
+                                                    barBorderRadius:
+                                                        BorderRadius.circular(
+                                                            4),
+                                                    groupSpace: 12,
+                                                    alignment: BarChartAlignment
+                                                        .spaceEvenly,
+                                                    chartStylingInfo:
+                                                        ChartStylingInfo(
+                                                      backgroundColor:
+                                                          Colors.transparent,
+                                                      showGrid: true,
+                                                      showBorder: false,
+                                                    ),
+                                                    axisBounds: AxisBounds(
+                                                      minY: 0,
+                                                      maxX: 11,
+                                                    ),
+                                                    xAxisLabelInfo:
+                                                        AxisLabelInfo(
+                                                      title: 'Month',
+                                                      titleTextStyle:
+                                                          TextStyle(),
+                                                      showLabels: true,
+                                                      labelTextStyle:
+                                                          FlutterFlowTheme.of(
+                                                                  context)
+                                                              .bodySmall
+                                                              .override(
+                                                                font:
+                                                                    GoogleFonts
+                                                                        .inter(
+                                                                  fontWeight: FlutterFlowTheme.of(
+                                                                          context)
+                                                                      .bodySmall
+                                                                      .fontWeight,
+                                                                  fontStyle: FlutterFlowTheme.of(
+                                                                          context)
+                                                                      .bodySmall
+                                                                      .fontStyle,
+                                                                ),
+                                                                color: FlutterFlowTheme.of(
+                                                                        context)
+                                                                    .secondaryText,
+                                                                fontSize: 10,
+                                                                letterSpacing:
+                                                                    0.0,
+                                                                fontWeight: FlutterFlowTheme.of(
+                                                                        context)
+                                                                    .bodySmall
+                                                                    .fontWeight,
+                                                                fontStyle: FlutterFlowTheme.of(
+                                                                        context)
+                                                                    .bodySmall
+                                                                    .fontStyle,
+                                                                lineHeight: 1,
+                                                              ),
+                                                      reservedSize: 20,
+                                                    ),
+                                                    yAxisLabelInfo:
+                                                        AxisLabelInfo(
+                                                      title:
+                                                          'Monthly Expenses (\$)',
+                                                      titleTextStyle:
+                                                          TextStyle(),
+                                                      reservedSize: 25,
+                                                    ),
+                                                  ),
+                                                ),
+                                              ),
+                                            ),
+                                          ),
+                                        ].divide(SizedBox(height: 24)),
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                                Container(
+                                  height: 24,
+                                ),
+                              ].divide(SizedBox(height: 24)),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+}

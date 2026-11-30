@@ -1,0 +1,128 @@
+import '/flutter_flow/ff_builtin_enums.dart';
+import '/flutter_flow/flutter_flow_theme.dart';
+import '/flutter_flow/flutter_flow_util.dart';
+import '/flutter_flow/flutter_flow_widgets.dart';
+import 'dart:ui';
+import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'package:percent_indicator/percent_indicator.dart';
+import 'package:provider/provider.dart';
+
+import 'category_breakdown_row_model.dart';
+export 'category_breakdown_row_model.dart';
+
+class CategoryBreakdownRowWidget extends StatefulWidget {
+  const CategoryBreakdownRowWidget({
+    super.key,
+    this.categoryName,
+    this.amount,
+    this.percentage,
+  });
+
+  final String? categoryName;
+  final double? amount;
+  final double? percentage;
+
+  @override
+  State<CategoryBreakdownRowWidget> createState() =>
+      _CategoryBreakdownRowWidgetState();
+}
+
+class _CategoryBreakdownRowWidgetState
+    extends State<CategoryBreakdownRowWidget> {
+  late CategoryBreakdownRowModel _model;
+
+  @override
+  void setState(VoidCallback callback) {
+    super.setState(callback);
+    _model.onUpdate();
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _model = createModel(context, () => CategoryBreakdownRowModel());
+
+    WidgetsBinding.instance.addPostFrameCallback((_) => safeSetState(() {}));
+  }
+
+  @override
+  void dispose() {
+    _model.maybeDispose();
+
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      height: 60,
+      decoration: BoxDecoration(
+        color: FlutterFlowTheme.of(context).secondaryBackground,
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.max,
+        crossAxisAlignment: (FFCrossAxisAlignment.stretch).flutterValue,
+        textBaseline: TextBaseline.alphabetic,
+        children: [
+          Row(
+            mainAxisSize: MainAxisSize.max,
+            mainAxisAlignment: (FFMainAxisAlignment.spaceBetween).flutterValue,
+            children: [
+              Text(
+                valueOrDefault<String>(
+                  widget!.categoryName,
+                  'category',
+                ),
+                style: FlutterFlowTheme.of(context).bodyMedium.override(
+                      font: GoogleFonts.inter(
+                        fontWeight: FontWeight.bold,
+                        fontStyle:
+                            FlutterFlowTheme.of(context).bodyMedium.fontStyle,
+                      ),
+                      letterSpacing: 0.0,
+                      fontWeight: FontWeight.bold,
+                      fontStyle:
+                          FlutterFlowTheme.of(context).bodyMedium.fontStyle,
+                    ),
+              ),
+              Text(
+                valueOrDefault<String>(
+                  formatNumber(
+                    widget!.amount,
+                    formatType: FormatType.decimal,
+                    decimalType: DecimalType.periodDecimal,
+                    currency: '\$',
+                  ),
+                  '0.00',
+                ),
+                style: FlutterFlowTheme.of(context).bodyMedium.override(
+                      font: GoogleFonts.inter(
+                        fontWeight: FontWeight.w600,
+                        fontStyle:
+                            FlutterFlowTheme.of(context).bodyMedium.fontStyle,
+                      ),
+                      letterSpacing: 0.0,
+                      fontWeight: FontWeight.w600,
+                      fontStyle:
+                          FlutterFlowTheme.of(context).bodyMedium.fontStyle,
+                    ),
+              ),
+            ],
+          ),
+          LinearPercentIndicator(
+            percent: widget!.percentage!,
+            lineHeight: 8,
+            animation: true,
+            animateFromLastPercent: true,
+            progressColor: FlutterFlowTheme.of(context).secondary,
+            backgroundColor: FlutterFlowTheme.of(context).alternate,
+            barRadius: Radius.circular(5),
+            padding: EdgeInsets.zero,
+          ),
+        ].divide(SizedBox(height: 4)),
+      ),
+    );
+  }
+}
